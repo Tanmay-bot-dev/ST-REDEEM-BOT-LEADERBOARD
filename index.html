@@ -1,295 +1,212 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10131c">
-<title>ST REDEEM BOT - Leaderboard</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0e">
+<title>ST REDEEM BOT - Weekly Ranking</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:radial-gradient(ellipse at 50% 30%,#292016 0%,#111116 48%,#08090d 100%);
+ color:#fff;font-family:Arial,sans-serif;min-height:100vh;
+ padding:18px 14px 30px;
 }
-
-body {
-  background: #10131c;
-  color: #ffffff;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  padding: 22px 16px;
+.app{max-width:480px;margin:auto}
+.header{text-align:center;padding:15px 0 20px}
+.logo{font-size:34px}
+.header h1{font-size:23px;letter-spacing:2px;margin-top:8px}
+.header p{font-size:11px;color:#b7a58b;letter-spacing:3px;margin-top:7px}
+.tabs{display:flex;justify-content:center;gap:8px;margin:10px 0 24px}
+.tab{
+ border:1px solid #51402a;background:#171719;color:#b6a58c;
+ border-radius:22px;padding:9px 24px;font-weight:bold
 }
-
-.container {
-  max-width: 520px;
-  margin: auto;
+.tab.active{background:linear-gradient(135deg,#ffb84d,#e86b24);color:#17100a;border:0}
+.winner{text-align:center;margin-bottom:8px}
+.winner small{color:#d8b77b;font-size:11px;letter-spacing:2px}
+.winner h2{font-size:20px;margin:8px 0;color:#ffcf7c}
+.winner p{color:#d0c1a8;font-size:13px}
+.podium{
+ display:flex;align-items:flex-end;justify-content:center;
+ gap:8px;height:220px;margin:18px 0 26px;
 }
-
-.header {
-  text-align: center;
-  padding: 22px 10px;
+.place{width:31%;text-align:center;position:relative}
+.avatar{
+ width:59px;height:59px;border-radius:50%;margin:0 auto 9px;
+ display:grid;place-items:center;font-size:27px;
+ background:linear-gradient(145deg,#5b5145,#18191e);
+ border:3px solid #b8b6b1;box-shadow:0 0 20px #ffffff20;
 }
-
-.logo {
-  font-size: 42px;
-  margin-bottom: 12px;
+.first .avatar{width:76px;height:76px;border-color:#ffc65e;box-shadow:0 0 25px #f6a32b65}
+.second .avatar{border-color:#bfcbd8}
+.third .avatar{border-color:#c68b57}
+.medal{font-size:22px;margin-bottom:5px}
+.pname{font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcoins{font-size:11px;color:#f5c779;margin:6px 0 9px}
+.platform{
+ display:flex;align-items:center;justify-content:center;
+ font-size:34px;font-weight:900;color:#fff;
+ border-radius:9px 9px 0 0;
+ text-shadow:0 2px 8px #000;
 }
-
-h1 {
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: 1px;
+.first .platform{height:104px;background:linear-gradient(180deg,#c78b36,#5d351b);border-top:3px solid #ffce70}
+.second .platform{height:76px;background:linear-gradient(180deg,#8b9aa9,#343d4a);border-top:3px solid #d4e1ed}
+.third .platform{height:58px;background:linear-gradient(180deg,#a96c40,#4c2d20);border-top:3px solid #dca06c}
+.list-title{font-size:15px;letter-spacing:1px;margin:25px 0 13px}
+.player{
+ display:flex;align-items:center;gap:12px;
+ background:linear-gradient(110deg,#1c1d22,#121318);
+ border:1px solid #343238;border-radius:12px;
+ padding:13px 12px;margin-bottom:9px;
 }
-
-.subtitle {
-  color: #929bad;
-  font-size: 13px;
-  margin-top: 9px;
+.rank{width:28px;text-align:center;color:#d8b77b;font-weight:bold}
+.avatar-small{
+ width:35px;height:35px;border-radius:50%;
+ background:#33313a;display:grid;place-items:center;font-size:19px
 }
-
-.stats {
-  display: flex;
-  gap: 12px;
-  margin: 18px 0;
+.info{flex:1;min-width:0}
+.name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
+.sub{font-size:10px;color:#898994;margin-top:5px}
+.coins{font-size:12px;color:#f7c66d;font-weight:bold;white-space:nowrap}
+.refresh{
+ width:100%;padding:14px;border:1px solid #e89b42;
+ border-radius:11px;background:linear-gradient(100deg,#b96b22,#f1ad4c);
+ color:#170e07;font-size:14px;font-weight:900;margin-top:16px
 }
-
-.stat {
-  flex: 1;
-  background: #1b2130;
-  border: 1px solid #30394c;
-  border-radius: 14px;
-  padding: 17px 10px;
-  text-align: center;
-}
-
-.stat strong {
-  display: block;
-  font-size: 22px;
-  margin-bottom: 6px;
-}
-
-.stat span {
-  color: #aab3c3;
-  font-size: 12px;
-}
-
-.section-title {
-  font-size: 17px;
-  margin: 26px 0 14px;
-}
-
-.player {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #1b2130;
-  border: 1px solid #30394c;
-  border-radius: 13px;
-  padding: 14px 12px;
-  margin-bottom: 10px;
-}
-
-.rank {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: #293247;
-  font-weight: bold;
-}
-
-.player-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.player-name {
-  font-size: 14px;
-  font-weight: bold;
-  overflow-wrap: anywhere;
-}
-
-.player-coins {
-  color: #aab3c3;
-  font-size: 12px;
-  margin-top: 5px;
-}
-
-.badge {
-  font-size: 17px;
-}
-
-.coins {
-  color: #f6c95c;
-  font-size: 13px;
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-button {
-  width: 100%;
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  background: #2678ee;
-  color: white;
-  font-size: 15px;
-  font-weight: bold;
-  margin-top: 14px;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .6;
-}
-
-.status {
-  text-align: center;
-  color: #aab3c3;
-  font-size: 13px;
-  padding: 18px 8px;
-}
-
-.footer {
-  text-align: center;
-  color: #687386;
-  font-size: 11px;
-  margin-top: 30px;
-  line-height: 1.8;
-}
+.status{text-align:center;padding:18px;color:#aaa;font-size:12px}
+.footer{text-align:center;color:#888;font-size:10px;line-height:2;margin-top:25px}
 </style>
 </head>
 
 <body>
-<div class="container">
+<div class="app">
+ <header class="header">
+  <div class="logo">👑</div>
+  <h1>ST REDEEM BOT</h1>
+  <p>GLOBAL WEEKLY RANKING</p>
+ </header>
 
-  <header class="header">
-    <div class="logo">🏆</div>
-    <h1>ST REDEEM BOT</h1>
-    <p class="subtitle">GLOBAL WEEKLY LEADERBOARD</p>
-  </header>
+ <div class="tabs">
+  <button class="tab active">THIS WEEK</button>
+  <button class="tab">ALL TIME</button>
+ </div>
 
-  <div class="stats">
-    <div class="stat">
-      <strong id="totalPlayers">—</strong>
-      <span>PLAYERS</span>
-    </div>
-    <div class="stat">
-      <strong>TOP 10</strong>
-      <span>RANKING</span>
-    </div>
+ <div class="winner">
+  <small>🏆 WEEKLY CHAMPION 🏆</small>
+  <h2 id="champion">Waiting for data</h2>
+  <p id="championCoins">Live coins will appear here</p>
+ </div>
+
+ <div class="podium">
+  <div class="place second">
+   <div class="medal">🥈</div>
+   <div class="avatar">👤</div>
+   <div class="pname" id="name2">2nd Player</div>
+   <div class="pcoins" id="coins2">— coins</div>
+   <div class="platform">2</div>
   </div>
-
-  <h2 class="section-title">🏆 TOP 10 PLAYERS</h2>
-
-  <div id="leaderboard">
-    <div class="status">Leaderboard API is not connected yet.</div>
+  <div class="place first">
+   <div class="medal">🥇</div>
+   <div class="avatar">👑</div>
+   <div class="pname" id="name1">1st Player</div>
+   <div class="pcoins" id="coins1">— coins</div>
+   <div class="platform">1</div>
   </div>
-
-  <button id="refreshButton" onclick="loadLeaderboard()">
-    ↻ REFRESH LEADERBOARD
-  </button>
-
-  <div class="footer">
-    🥇 TOP 1 USER GETS 50 COINS!<br>
-    🔄 Resets every Sunday at 10:30 AM IST.<br>
-    💰 Wallet balance will not be reset.<br><br>
-    POWERED BY ST REDEEM BOT ❤️
+  <div class="place third">
+   <div class="medal">🥉</div>
+   <div class="avatar">👤</div>
+   <div class="pname" id="name3">3rd Player</div>
+   <div class="pcoins" id="coins3">— coins</div>
+   <div class="platform">3</div>
   </div>
+ </div>
 
+ <h3 class="list-title">⚔️ TOP 10 PLAYERS</h3>
+ <div id="players">
+  <div class="status">Waiting for live leaderboard connection...</div>
+ </div>
+
+ <button class="refresh" id="refresh" onclick="loadLeaderboard()">↻ REFRESH RANKING</button>
+
+ <div class="footer">
+  🥇 TOP 1 USER GETS 50 COINS!<br>
+  WEEKLY RESET: SUNDAY • 10:30 AM IST<br>
+  WALLET BALANCE WILL NOT BE RESET<br><br>
+  POWERED BY ST REDEEM BOT ❤️
+ </div>
 </div>
 
 <script>
-const tg = window.Telegram?.WebApp;
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
 
-if (tg) {
-  tg.ready();
-  tg.expand();
+// Backend API will be connected in the next step.
+const API_URL="";
+
+function clean(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
 }
 
-// API URL will be added after the bot backend is ready.
-const API_URL = "";
-
-function safeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+function setPlayer(position,player){
+ document.getElementById("name"+position).textContent=player.name||"Player";
+ document.getElementById("coins"+position).textContent=
+ (Number(player.coins)||0).toLocaleString("en-IN")+" coins";
 }
 
-async function loadLeaderboard() {
-  const area = document.getElementById("leaderboard");
-  const button = document.getElementById("refreshButton");
+async function loadLeaderboard(){
+ const btn=document.getElementById("refresh");
+ const area=document.getElementById("players");
 
-  if (!API_URL) {
-    area.innerHTML =
-      '<div class="status">Live leaderboard connection is not set up yet. Please wait for backend setup.</div>';
-    return;
+ if(!API_URL){
+  area.innerHTML='<div class="status">Live API connection is pending. Real player data will appear after backend setup.</div>';
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="LOADING...";
+
+ try{
+  const response=await fetch(API_URL,{cache:"no-store"});
+  if(!response.ok)throw new Error("Request failed");
+  const data=await response.json();
+  if(!data.success||!Array.isArray(data.players))throw new Error("Invalid data");
+
+  const list=data.players.slice(0,10);
+
+  if(list[0]){
+   document.getElementById("champion").textContent=list[0].name;
+   document.getElementById("championCoins").textContent=
+    (Number(list[0].coins)||0).toLocaleString("en-IN")+" COINS";
   }
 
-  button.disabled = true;
-  button.textContent = "LOADING...";
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "GET",
-      cache: "no-store"
-    });
-
-    if (!response.ok) throw new Error("API request failed");
-
-    const data = await response.json();
-
-    if (!data.success || !Array.isArray(data.players)) {
-      throw new Error("Invalid leaderboard data");
-    }
-
-    const players = data.players.slice(0, 10);
-
-    document.getElementById("totalPlayers").textContent =
-      data.total_players ?? players.length;
-
-    if (players.length === 0) {
-      area.innerHTML = '<div class="status">No weekly coins earned yet.</div>';
-      return;
-    }
-
-    area.innerHTML = players.map((player, index) => {
-      const rank = index + 1;
-      const rankIcon = ["🥇", "🥈", "🥉"][index] || rank;
-      const name = safeText(player.name || "Unknown User");
-      const badge = safeText(player.premium_badge || "");
-      const coins = Number(player.coins) || 0;
-
-      return `
-        <div class="player">
-          <div class="rank">${rankIcon}</div>
-          <div class="player-info">
-            <div class="player-name">${name}</div>
-            <div class="player-coins">Rank #${rank} ${badge}</div>
-          </div>
-          <div class="coins">🪙 ${coins.toLocaleString("en-IN")}</div>
-        </div>
-      `;
-    }).join("");
-
-  } catch (error) {
-    area.innerHTML =
-      '<div class="status">Unable to load leaderboard. Please try again.</div>';
-  } finally {
-    button.disabled = false;
-    button.textContent = "↻ REFRESH LEADERBOARD";
+  for(let i=1;i<=3;i++){
+   if(list[i-1])setPlayer(i,list[i-1]);
   }
-}
 
+  area.innerHTML=list.slice(3).map((p,i)=>`
+   <div class="player">
+    <div class="rank">#${i+4}</div>
+    <div class="avatar-small">👤</div>
+    <div class="info">
+     <div class="name">${clean(p.name)} ${clean(p.premium_badge||"")}</div>
+     <div class="sub">WEEKLY RANKING</div>
+    </div>
+    <div class="coins">🪙 ${Number(p.coins||0).toLocaleString("en-IN")}</div>
+   </div>
+  `).join("")||'<div class="status">No players yet.</div>';
+
+ }catch(e){
+  area.innerHTML='<div class="status">Could not load data. Please try again.</div>';
+ }finally{
+  btn.disabled=false;
+  btn.textContent="↻ REFRESH RANKING";
+ }
+}
 loadLeaderboard();
 </script>
 </body>
