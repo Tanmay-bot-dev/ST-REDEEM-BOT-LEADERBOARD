@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090a0e">
-<title>ST REDEEM BOT - Weekly Ranking</title>
+<title>ST REDEEM BOT - Global Ranking</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
@@ -86,16 +86,16 @@ body{
  <header class="header">
   <div class="logo">👑</div>
   <h1>ST REDEEM BOT</h1>
-  <p>GLOBAL WEEKLY RANKING</p>
+  <p id="pageSubtitle">GLOBAL WEEKLY RANKING</p>
  </header>
 
  <div class="tabs">
-  <button class="tab active">THIS WEEK</button>
-  <button class="tab">ALL TIME</button>
+  <button class="tab active" id="weeklyTab" onclick="switchMode('weekly')">THIS WEEK</button>
+  <button class="tab" id="allTimeTab" onclick="switchMode('all_time')">ALL TIME</button>
  </div>
 
  <div class="winner">
-  <small>🏆 WEEKLY CHAMPION 🏆</small>
+  <small id="championLabel">🏆 WEEKLY CHAMPION 🏆</small>
   <h2 id="champion">Waiting for data</h2>
   <p id="championCoins">Live coins will appear here</p>
  </div>
@@ -124,7 +124,7 @@ body{
   </div>
  </div>
 
- <h3 class="list-title">⚔️ TOP 10 PLAYERS</h3>
+ <h3 class="list-title" id="listTitle">⚔️ TOP 10 PLAYERS</h3>
  <div id="players">
   <div class="status">Waiting for live leaderboard connection...</div>
  </div>
@@ -143,69 +143,58 @@ body{
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
-// Backend API will be connected in the next step.
+// Paste your private leaderboard webhook URL between the quotes. Do not share it publicly.
 const API_URL = "यहाँ अपना API LINK डालो";
+let currentMode = "weekly";
+let leaderboardData = null;
 
 function clean(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
 function setPlayer(position,player){
- document.getElementById("name"+position).textContent=player.name||"Player";
- document.getElementById("coins"+position).textContent=
- (Number(player.coins)||0).toLocaleString("en-IN")+" coins";
+ document.getElementById("name"+position).textContent=(player.premium_badge||"")+" "+(player.name||"Player");
+ document.getElementById("coins"+position).textContent=(Number(player.coins)||0).toLocaleString("en-IN")+" coins";
 }
-
+function renderLeaderboard(){
+ const area=document.getElementById("players");
+ const list=(leaderboardData?.[currentMode]||[]).slice(0,10);
+ const isWeekly=currentMode==="weekly";
+ document.getElementById("pageSubtitle").textContent=isWeekly?"GLOBAL WEEKLY RANKING":"GLOBAL ALL-TIME RANKING";
+ document.getElementById("championLabel").textContent=isWeekly?"🏆 WEEKLY CHAMPION 🏆":"👑 ALL-TIME CHAMPION 👑";
+ document.getElementById("listTitle").textContent=isWeekly?"⚔️ TOP 10 PLAYERS":"👑 TOP 10 ALL-TIME PLAYERS";
+ document.getElementById("weeklyTab").classList.toggle("active",isWeekly);
+ document.getElementById("allTimeTab").classList.toggle("active",!isWeekly);
+ if(!list.length){
+  document.getElementById("champion").textContent="No players yet";
+  document.getElementById("championCoins").textContent="Lifetime counting starts today";
+  for(let i=1;i<=3;i++){document.getElementById("name"+i).textContent=i+" Player";document.getElementById("coins"+i).textContent="— coins";}
+  area.innerHTML='<div class="status">No players yet.</div>';
+  return;
+ }
+ document.getElementById("champion").textContent=list[0].name||"Player";
+ document.getElementById("championCoins").textContent=(Number(list[0].coins)||0).toLocaleString("en-IN")+" COINS";
+ for(let i=1;i<=3;i++){
+  if(list[i-1])setPlayer(i,list[i-1]);
+  else{document.getElementById("name"+i).textContent=i+" Player";document.getElementById("coins"+i).textContent="— coins";}
+ }
+ area.innerHTML=list.slice(3).map((p,i)=>
+  '<div class="player"><div class="rank">#'+(i+4)+'</div><div class="avatar-small">👤</div><div class="info"><div class="name">'+clean(p.name)+' '+clean(p.premium_badge||'')+'</div><div class="sub">'+(isWeekly?'WEEKLY RANKING':'ALL-TIME EARNINGS')+'</div></div><div class="coins">🪙 '+Number(p.coins||0).toLocaleString('en-IN')+'</div></div>'
+ ).join('')||'<div class="status">Only the top 3 players have earned coins so far.</div>';
+}
+function switchMode(mode){currentMode=mode;if(leaderboardData)renderLeaderboard();}
 async function loadLeaderboard(){
  const btn=document.getElementById("refresh");
  const area=document.getElementById("players");
-
- if(!API_URL){
-  area.innerHTML='<div class="status">Live API connection is pending. Real player data will appear after backend setup.</div>';
-  return;
- }
-
- btn.disabled=true;
- btn.textContent="LOADING...";
-
+ if(!API_URL||API_URL==="यहाँ अपना API LINK डालो"){area.innerHTML='<div class="status">API link setup pending. Add your private webhook URL in index.html.</div>';return;}
+ btn.disabled=true;btn.textContent="LOADING...";
  try{
   const response=await fetch(API_URL,{cache:"no-store"});
   if(!response.ok)throw new Error("Request failed");
   const data=await response.json();
-  if(!data.success||!Array.isArray(data.players))throw new Error("Invalid data");
-
-  const list=data.players.slice(0,10);
-
-  if(list[0]){
-   document.getElementById("champion").textContent=list[0].name;
-   document.getElementById("championCoins").textContent=
-    (Number(list[0].coins)||0).toLocaleString("en-IN")+" COINS";
-  }
-
-  for(let i=1;i<=3;i++){
-   if(list[i-1])setPlayer(i,list[i-1]);
-  }
-
-  area.innerHTML=list.slice(3).map((p,i)=>`
-   <div class="player">
-    <div class="rank">#${i+4}</div>
-    <div class="avatar-small">👤</div>
-    <div class="info">
-     <div class="name">${clean(p.name)} ${clean(p.premium_badge||"")}</div>
-     <div class="sub">WEEKLY RANKING</div>
-    </div>
-    <div class="coins">🪙 ${Number(p.coins||0).toLocaleString("en-IN")}</div>
-   </div>
-  `).join("")||'<div class="status">No players yet.</div>';
-
- }catch(e){
-  area.innerHTML='<div class="status">Could not load data. Please try again.</div>';
- }finally{
-  btn.disabled=false;
-  btn.textContent="↻ REFRESH RANKING";
- }
+  if(!data.ok||!Array.isArray(data.weekly)||!Array.isArray(data.all_time))throw new Error("Invalid API response");
+  leaderboardData=data;renderLeaderboard();
+ }catch(e){area.innerHTML='<div class="status">Could not load data. Check the private API link and connection.</div>';}
+ finally{btn.disabled=false;btn.textContent="↻ REFRESH RANKING";}
 }
 loadLeaderboard();
 </script>
