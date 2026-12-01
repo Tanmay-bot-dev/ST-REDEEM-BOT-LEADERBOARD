@@ -193,7 +193,7 @@ async function loadLeaderboard(){
   const data=await response.json();
   if(!data.ok||!Array.isArray(data.weekly)||!Array.isArray(data.all_time))throw new Error("Invalid API response");
   leaderboardData=data;renderLeaderboard();
- }catch(e){area.innerHTML='<div class="status">Could not load data. Check the private API link and connection.</div>';}
+ }catch(e){area.innerHTML='<div class="status">Could not load data: '+clean(e && e.message ? e.message : e)+'</div>';}
  finally{btn.disabled=false;btn.textContent="↻ REFRESH RANKING";}
 }
 loadLeaderboard();
